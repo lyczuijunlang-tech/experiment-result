@@ -12,9 +12,8 @@ import numpy as np
 from run_figures_1_3 import FIG2_POLICIES, REPO, read_csv, write_csv
 
 TARGETS = ("k1", "k2", "k3", "k4")
-COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#5B5B5B")
+COLORS = ("#0000FF", "#FF0000", "#008000", "#BF00BF", "#000000")
 STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
-MARKERS = ("o", "s", "^", "D", "v")
 LABELS = ("Proposed TTC-AO", "Risk-Unaware AO", "Min-Max AO", "TTC-Proportional", "Uniform-Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
 TARGET_LABEL = r"Target contribution $\omega_k\mathrm{CRB}_k$"
@@ -56,26 +55,29 @@ def summarize_replay(directory, config):
 
 def plot_lines(ax, x, y, labels, xlabel, ylabel, mark_stride):
     for i, label in enumerate(labels):
-        ax.plot(x, y[:, i], color=COLORS[i], linestyle=STYLES[i], marker=MARKERS[i],
-                markevery=(i, mark_stride), markersize=3, markerfacecolor="white",
-                linewidth=1.65 if i == 0 else 1.45, label=label)
+        ax.plot(x, y[:, i], color=COLORS[i], linestyle=STYLES[i],
+                linewidth=1.75 if i == 0 else 1.55, label=label)
     ax.set(xlim=(x[0], x[-1]), xlabel=xlabel, ylabel=ylabel)
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
-    ax.grid(color=".88", linewidth=.45)
+    ax.grid(False)
 
 
-def legend(ax, n):
+def legend(ax, n, loc="upper left"):
     handles, labels = ax.get_legend_handles_labels()
-    order = [0, 3, 1, 4, 2] if n == 5 else list(range(n))
-    ax.legend([handles[i] for i in order], [labels[i] for i in order], ncol=3 if n == 5 else 4,
-              loc="lower center", bbox_to_anchor=(.5, 1.10), columnspacing=.8,
-              frameon=False, fontsize=8.2, handlelength=2.2)
+    order = list(range(n))
+    ax.legend([handles[i] for i in order], [labels[i] for i in order], ncol=1,
+              loc=loc, columnspacing=.9, handletextpad=.45, labelspacing=.35,
+              frameon=True, facecolor="white", framealpha=.94, edgecolor=".55",
+              fontsize=9, handlelength=2.4, borderpad=.45)
 
 
 def save(fig, directory, name):
     fig.savefig(directory / f"{name}.png", dpi=600)
     fig.savefig(directory / f"{name}.pdf")
     fig.savefig(directory / f"{name}.svg")
+    svg = directory / f"{name}.svg"
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text(encoding="utf-8").splitlines()) + "\n",
+                   encoding="utf-8", newline="\n")
     plt.close(fig)
 
 
@@ -120,13 +122,14 @@ def plot_posterior_feedback(directory, images, name):
         ax.plot(x, matrix(rows, (column,)).ravel(), color=color, linestyle=style, linewidth=1.4,
                 label=f"{prefix} historical covariance feedback")
     ax.set(xlim=(x[0], x[-1]), xlabel="t(s)", ylabel=POSTERIOR_LABEL)
-    ax.grid(alpha=.2)
-    ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.07), frameon=False, fontsize=8.5)
+    ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
+    ax.grid(False)
+    legend(ax, 2, loc="upper right")
     fig.tight_layout()
     save(fig, images, name)
 
 
-def redraw_published(directory=None, images=None):
+def redraw_published(directory=None, images=None, include_feedback=True):
     """Render experimental CSVs with the published figure filenames."""
     directory = directory if directory is not None else REPO / "结果"
     images = images if images is not None else REPO / "图片"
@@ -155,33 +158,36 @@ def redraw_published(directory=None, images=None):
         assert np.all(np.diff(x) > 0) and np.isfinite(values).all()
         fig, ax = plt.subplots(figsize=(6.25, 5))
         plot_lines(ax, x, values, labels, xlabel, ylabel, stride)
-        if name == "fig3":
-            # The definition is a sum; each existing curve remains one summand.
-            ax.set_title(TOTAL_LABEL, fontsize=11, pad=16)
-        legend(ax, len(labels))
+        legend(ax, len(labels), loc={"fig1": "upper right", "fig2a": "upper right",
+                                     "fig2b": "upper left", "fig2c": "upper left",
+                                     "fig3": "upper right"}.get(name, "upper left"))
         fig.tight_layout()
         save(fig, images, names[name])
-    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5.6))
-    fig.subplots_adjust(left=.062, right=.985, bottom=.16, top=.72, wspace=.30)
+    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5))
+    fig.subplots_adjust(left=.05, right=.993, bottom=.14, top=.91, wspace=.18)
     for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, fig2)):
         plot_lines(ax, x, values, LABELS, xlabel, TOTAL_LABEL, stride)
-        ax.text(1, 1.035, f"({chr(97 + idx)})", transform=ax.transAxes, ha="right", va="bottom")
-        legend(ax, len(LABELS))
+        ax.text(1, 1.025, f"({chr(97 + idx)})", transform=ax.transAxes,
+                ha="right", va="bottom", fontweight="bold")
+        legend(ax, len(LABELS), loc=("upper right", "upper left", "upper left")[idx])
     fig.canvas.draw()
     check_panel_alignment(fig, directory / "fig2_combined.alignment.json")
     save(fig, images, names["fig2_combined"])
-    plot_posterior_feedback(directory, images, names["fig4"])
+    if include_feedback:
+        plot_posterior_feedback(directory, images, names["fig4"])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, nargs="?")
     parser.add_argument("--published", action="store_true", help="Redraw released CSVs into 图片; no simulation")
+    parser.add_argument("--figures-1-3", action="store_true",
+                        help="Render only the single-cycle figures 1–3; leave Figure 4 untouched")
     parser.add_argument("--images", type=Path, help="Image directory for --published")
     args = parser.parse_args()
     configure_style()
     if args.published:
-        redraw_published(args.directory, args.images)
+        redraw_published(args.directory, args.images, include_feedback=not args.figures_1_3)
         return
     if args.directory is None:
         parser.error("directory is required unless --published is selected")
@@ -219,19 +225,18 @@ def main():
     for name, x, values, labels, xlabel, y_axis, stride in designs:
         fig, ax = plt.subplots(figsize=(6.25, 5))
         plot_lines(ax, x, values, labels, xlabel, y_axis, stride)
-        if name == "fig3":
-            ax.set_title(TOTAL_LABEL, fontsize=11, pad=16)
         legend(ax, len(labels))
         fig.tight_layout()
         save(fig, directory, name)
     if not config.get("figure2_only"):
         return
-    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5.6))
-    fig.subplots_adjust(left=.062, right=.985, bottom=.16, top=.72, wspace=.30)
+    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5))
+    fig.subplots_adjust(left=.05, right=.993, bottom=.14, top=.91, wspace=.18)
     for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, fig2)):
         plot_lines(ax, x, values, labels8, xlabel, ylabel, stride)
-        ax.text(1, 1.035, f"({chr(97 + idx)})", transform=ax.transAxes, ha="right", va="bottom")
-        legend(ax, len(labels8))
+        ax.text(1, 1.025, f"({chr(97 + idx)})", transform=ax.transAxes,
+                ha="right", va="bottom", fontweight="bold")
+        legend(ax, len(labels8), loc=("upper right", "upper left", "upper left")[idx])
     fig.canvas.draw()
     check_panel_alignment(fig, directory / "fig2_combined.alignment.json")
     save(fig, directory, "fig2_combined")

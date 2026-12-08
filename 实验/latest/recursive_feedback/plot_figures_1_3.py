@@ -7,6 +7,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 from run_figures_1_3 import FIG2_POLICIES, REPO, read_csv, write_csv
@@ -14,6 +15,9 @@ from run_figures_1_3 import FIG2_POLICIES, REPO, read_csv, write_csv
 TARGETS = ("k1", "k2", "k3", "k4")
 COLORS = ("#0000FF", "#FF0000", "#008000", "#BF00BF", "#000000")
 STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
+MARKERS = ("o", "s", "^", "D", "v")
+SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
+COMBINED_SIZE = (7.16, 2.9)
 LABELS = ("Proposed TTC-AO", "Risk-Unaware AO", "Min-Max AO", "TTC-Proportional", "Uniform-Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
 TARGET_LABEL = r"Target contribution $\omega_k\mathrm{CRB}_k$"
@@ -56,19 +60,28 @@ def summarize_replay(directory, config):
 def plot_lines(ax, x, y, labels, xlabel, ylabel, mark_stride):
     for i, label in enumerate(labels):
         ax.plot(x, y[:, i], color=COLORS[i], linestyle=STYLES[i],
-                linewidth=1.75 if i == 0 else 1.55, label=label)
+                linewidth=1.25 if i == 0 else 1.1, label=label,
+                marker=MARKERS[i], markevery=max(mark_stride, int(np.ceil(len(x) / 8))),
+                markersize=2.8, markerfacecolor="white", markeredgewidth=.65)
     ax.set(xlim=(x[0], x[-1]), xlabel=xlabel, ylabel=ylabel)
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
     ax.grid(False)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
 
 
 def legend(ax, n, loc="upper left"):
     handles, labels = ax.get_legend_handles_labels()
     order = list(range(n))
+    if loc == "outside":
+        ax.figure.legend(handles, labels, loc="upper center", bbox_to_anchor=(.53, 1),
+                         ncol=2, fontsize=9, frameon=False, handlelength=2,
+                         handletextpad=.45, columnspacing=.9, labelspacing=.35)
+        return
     ax.legend([handles[i] for i in order], [labels[i] for i in order], ncol=1,
               loc=loc, columnspacing=.9, handletextpad=.45, labelspacing=.35,
               frameon=True, facecolor="white", framealpha=.94, edgecolor=".55",
-              fontsize=9, handlelength=2.4, borderpad=.45)
+              fontsize=9, handlelength=2.0, borderpad=.35)
 
 
 def save(fig, directory, name):
@@ -92,6 +105,7 @@ def check_panel_alignment(fig, path):
         from audit_panel_alignment import require_matplotlib_panel_alignment
         require_matplotlib_panel_alignment(fig, json_out=path, tolerance_pt=1.5,
                                           gutter_tolerance_pt=1.5, strict=True)
+        path.write_text(path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
         return
     scale = np.array([fig.get_figwidth() * 72, fig.get_figheight() * 72] * 2)
     box = np.array([ax.get_position().bounds for ax in fig.axes]) * scale
@@ -100,30 +114,52 @@ def check_panel_alignment(fig, path):
                        height=np.ptp(box[:, 3]), gutter=np.ptp(gutters))
     assert all(value <= 1.5 for value in differences.values()), differences
     path.write_text(json.dumps(dict(rectangles_pt=box.tolist(), maximum_differences_pt=differences,
-                                   tolerance_pt=1.5, verdict="PASS"), indent=2), encoding="utf-8")
+                                   tolerance_pt=1.5, verdict="PASS"), indent=2), encoding="utf-8", newline="\n")
 
 
 def configure_style():
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
-                         "font.size": 10, "axes.labelsize": 11, "axes.linewidth": .8,
+                         "font.size": 9, "axes.labelsize": 10, "axes.linewidth": .65,
                          "pdf.fonttype": 42, "svg.fonttype": "none",
                          "xtick.direction": "in", "ytick.direction": "in", "mathtext.fontset": "stix",
-                         "xtick.labelsize": 9, "ytick.labelsize": 9, "xtick.major.size": 4.0,
-                         "ytick.major.size": 4.0, "xtick.minor.size": 2.2, "ytick.minor.size": 2.2})
+                         "xtick.labelsize": 9, "ytick.labelsize": 9, "xtick.major.size": 3.0,
+                         "ytick.major.size": 3.0, "xtick.minor.size": 2.2, "ytick.minor.size": 2.2})
+
+
+def combined_figure(series, labels, ylabel, alignment_path):
+    """Three panels at final two-column size, with one shared method legend."""
+    fig, axes = plt.subplots(1, 3, figsize=COMBINED_SIZE)
+    fig.subplots_adjust(left=.09, right=.99, bottom=.19, top=.74, wspace=.38)
+    for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, series)):
+        plot_lines(ax, x, values, labels, xlabel, "", stride)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.text(1, 1.04, f"({chr(97 + idx)})", transform=ax.transAxes,
+                ha="right", va="bottom", fontsize=9, fontweight="bold")
+    fig.supylabel(ylabel, x=.012, fontsize=10)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.54, .995), ncol=3,
+               fontsize=9, frameon=False, handlelength=2, handletextpad=.45,
+               columnspacing=1.1, labelspacing=.45)
+    fig.canvas.draw()
+    check_panel_alignment(fig, alignment_path)
+    return fig
 
 
 def plot_posterior_feedback(directory, images, name):
     """Render the released posterior scores without recomputing them."""
     rows = read_csv(directory / "fig4_total_wpcrb.csv")
     x = matrix(rows, ("simulation_time",)).ravel()
-    fig, ax = plt.subplots(figsize=(6.25, 5))
+    fig, ax = plt.subplots(figsize=SINGLE_SIZE)
     for column, prefix, color, style in zip(("wPCRB_ON", "wPCRB_OFF"), ("With", "Without"),
                                             COLORS[:2], STYLES[:2]):
         ax.plot(x, matrix(rows, (column,)).ravel(), color=color, linestyle=style, linewidth=1.4,
-                label=f"{prefix} historical covariance feedback")
-    ax.set(xlim=(x[0], x[-1]), xlabel="t(s)", ylabel=POSTERIOR_LABEL)
+                label=f"{prefix} historical\ncovariance feedback")
+    ax.set(xlim=(x[0], x[-1]), xlabel=r"$t$ (s)", ylabel=POSTERIOR_LABEL)
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
     ax.grid(False)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
     legend(ax, 2, loc="upper right")
     fig.tight_layout()
     save(fig, images, name)
@@ -142,36 +178,30 @@ def redraw_published(directory=None, images=None, include_feedback=True):
     values7 = np.column_stack([matrix([row for row in seven if row["scenario"] == scenario],
                                      ("weighted_wcrb",)).ravel() for scenario in scenarios])
     designs = [("fig1", iterations, values7, tuple(f"Scenario {i}" for i in range(1, 6)),
-                "Alternating-optimization iteration", TOTAL_LABEL, 24)]
+                "AO iteration", TOTAL_LABEL, 24)]
     fig2 = []
-    for name, column, xlabel, stride in (("fig2a", "time_s", "t(s)", 40),
-                                         ("fig2b", "x_value", "d(m)", 5),
-                                         ("fig2c", "x_value", "v(m/s)", 5)):
+    for name, column, xlabel, stride in (("fig2a", "time_s", r"$t$ (s)", 40),
+                                         ("fig2b", "x_value", r"$d$ (m)", 5),
+                                         ("fig2c", "x_value", r"$v$ (m/s)", 5)):
         rows = read_csv(directory / f"{name}.csv")
         x, values = matrix(rows, (column,)).ravel(), matrix(rows, FIG2_POLICIES)
         fig2.append((x, values, xlabel, stride))
         designs.append((name, x, values, LABELS, xlabel, TOTAL_LABEL, stride))
     nine = read_csv(directory / "fig3.csv")
     designs.append(("fig3", matrix(nine, ("time_s",)).ravel(), matrix(nine, TARGETS),
-                    TARGETS, "t(s)", TARGET_LABEL, 40))
+                    TARGETS, r"$t$ (s)", TARGET_LABEL, 40))
     for name, x, values, labels, xlabel, ylabel, stride in designs:
         assert np.all(np.diff(x) > 0) and np.isfinite(values).all()
-        fig, ax = plt.subplots(figsize=(6.25, 5))
+        fig, ax = plt.subplots(figsize=SINGLE_SIZE)
         plot_lines(ax, x, values, labels, xlabel, ylabel, stride)
         legend(ax, len(labels), loc={"fig1": "upper right", "fig2a": "upper right",
-                                     "fig2b": "upper left", "fig2c": "upper left",
+                                     "fig2b": "upper left", "fig2c": "outside",
                                      "fig3": "upper right"}.get(name, "upper left"))
         fig.tight_layout()
+        if name == "fig2c":
+            fig.subplots_adjust(top=.68)
         save(fig, images, names[name])
-    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5))
-    fig.subplots_adjust(left=.05, right=.993, bottom=.14, top=.91, wspace=.18)
-    for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, fig2)):
-        plot_lines(ax, x, values, LABELS, xlabel, TOTAL_LABEL, stride)
-        ax.text(1, 1.025, f"({chr(97 + idx)})", transform=ax.transAxes,
-                ha="right", va="bottom", fontweight="bold")
-        legend(ax, len(LABELS), loc=("upper right", "upper left", "upper left")[idx])
-    fig.canvas.draw()
-    check_panel_alignment(fig, directory / "fig2_combined.alignment.json")
+    fig = combined_figure(fig2, LABELS, TOTAL_LABEL, directory / "fig2_combined.alignment.json")
     save(fig, images, names["fig2_combined"])
     if include_feedback:
         plot_posterior_feedback(directory, images, names["fig4"])
@@ -199,9 +229,9 @@ def main():
         policies = config["methods"]
         labels_by_method = dict(zip(FIG2_POLICIES, LABELS))
         labels8 = tuple(labels_by_method[method] for method in policies)
-        fig2 = [(time, five, "t(s)", 40)]
+        fig2 = [(time, five, r"$t$ (s)", 40)]
         sweep_directory = REPO / "结果" if config.get("figure2a_only") else directory
-        for name, xlabel in (("fig2b", "d(m)"), ("fig2c", "v(m/s)")):
+        for name, xlabel in (("fig2b", r"$d$ (m)"), ("fig2c", r"$v$ (m/s)")):
             rows = read_csv(sweep_directory / f"{name}.csv")
             x = matrix(rows, ("x_value",)).ravel()
             assert len(x) == 51 and np.all(np.diff(x) > 0)
@@ -219,26 +249,20 @@ def main():
         assert data7.shape == (241, 5)
         designs = [
             ("fig1", round_number, data7, tuple(f"Scenario {i}" for i in range(1, 6)),
-             "Alternating-optimization iteration", ylabel, 24),
-            ("fig3", time, contributions, TARGETS, "t(s)", TARGET_LABEL, 40),
+             "AO iteration", ylabel, 24),
+            ("fig3", time, contributions, TARGETS, r"$t$ (s)", TARGET_LABEL, 40),
         ]
     for name, x, values, labels, xlabel, y_axis, stride in designs:
-        fig, ax = plt.subplots(figsize=(6.25, 5))
+        fig, ax = plt.subplots(figsize=SINGLE_SIZE)
         plot_lines(ax, x, values, labels, xlabel, y_axis, stride)
-        legend(ax, len(labels))
+        legend(ax, len(labels), loc="outside" if name == "fig2c" else "best")
         fig.tight_layout()
+        if name == "fig2c":
+            fig.subplots_adjust(top=.68)
         save(fig, directory, name)
     if not config.get("figure2_only"):
         return
-    fig, axes = plt.subplots(1, 3, figsize=(18.75, 5))
-    fig.subplots_adjust(left=.05, right=.993, bottom=.14, top=.91, wspace=.18)
-    for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, fig2)):
-        plot_lines(ax, x, values, labels8, xlabel, ylabel, stride)
-        ax.text(1, 1.025, f"({chr(97 + idx)})", transform=ax.transAxes,
-                ha="right", va="bottom", fontweight="bold")
-        legend(ax, len(labels8), loc=("upper right", "upper left", "upper left")[idx])
-    fig.canvas.draw()
-    check_panel_alignment(fig, directory / "fig2_combined.alignment.json")
+    fig = combined_figure(fig2, labels8, ylabel, directory / "fig2_combined.alignment.json")
     save(fig, directory, "fig2_combined")
 
 

@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-08",
+  "baseline_commit": "13c8c8ffdd08d6c73a912be194b85bfb19838be0",
+  "scope": "Formatting only; published curves re-rendered, no experiment rerun.",
+  "data_unchanged": true,
+  "csv_files": [
+    {
+      "file": "TTC-CRB_constraint_ablation/cycles.csv",
+      "sha256": "90e4d956ef7068baf9fe29aad3aed03ccfa912534d8c954bb309bcd10d685f29"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/infeasible_cycles.csv",
+      "sha256": "9b6e1aa894b891ee0c5a2cafbbccd9d10ac115ab4e1beea8445bd6975f87ba8e"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/paired_target_comparison.csv",
+      "sha256": "c0cf3d7912dd44e873b0f1f6bc94be82c546c44ecff9001b3f20ea1a6f9d1b98"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/target_summary.csv",
+      "sha256": "cf5ba38963cf9908f1b3d68faaa947b5934465030792ff01287338353760db2e"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/targets.csv",
+      "sha256": "eedeffcda94e0be5737a69d9e88070f89a54e88e9db51b88f02ad384f9301504"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/threshold_summary.csv",
+      "sha256": "95e8804bc8d026709873af325f4331489e9af7a2268e42e3e0548fe9966e6d64"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/实验/latest/recursive_feedback/inputs/traffic.csv",
+      "sha256": "b643f0329f6d92ac0ef95468b5840f962d6f5b1d8065a0e32890eb8f3d1f7a1c"
+    },
+    {
+      "file": "TTC-CRB_constraint_ablation/实验/latest/recursive_feedback/inputs/warmup_traffic.csv",
+      "sha256": "734afaa7de11fccd0558103e4723b7266bb8d1e0cf7c8d8f37aa4fdb464fec53"
+    },
+    {
+      "file": "实验/latest/recursive_feedback/inputs/scenario_settings.csv",
+      "sha256": "61f0234ea0ad7c5cc8c78c9ee79fa0bbfe322a372a107c74c352fe1e7ce196c9"
+    },
+    {
+      "file": "实验/latest/recursive_feedback/inputs/traffic.csv",
+      "sha256": "b643f0329f6d92ac0ef95468b5840f962d6f5b1d8065a0e32890eb8f3d1f7a1c"
+    },
+    {
+      "file": "实验/latest/recursive_feedback/inputs/warmup_traffic.csv",
+      "sha256": "734afaa7de11fccd0558103e4723b7266bb8d1e0cf7c8d8f37aa4fdb464fec53"
+    },
+    {
+      "file": "结果/feedback_off/replay_by_seed.csv",
+      "sha256": "e83c9c7ef0c51b7dfbde444ee9cf2aaa09733f4407b5043d076951c1d5b5ab03"
+    },
+    {
+      "file": "结果/feedback_on/replay_by_seed.csv",
+      "sha256": "0ca15291b9f2e070718b1e7ccd5d69e6e8083412b6459331a52b2b46cb04a666"
+    },
+    {
+      "file": "结果/fig1.csv",
+      "sha256": "fa50b822aa0f00c5e39f0abd0e7b7197702b182795fb531c78f330bce1b81ddc"
+    },
+    {
+      "file": "结果/fig2_minmax/replay_by_seed.csv",
+      "sha256": "db1528ca7b2cc53f53cc653a94b6530a029c0729264be4897ec7f4debbe8d0dc"
+    },
+    {
+      "file": "结果/fig2a.csv",
+      "sha256": "113ebc7b7a646d199893e2f974c704aa59ec9fe070041b561670f839499bd140"
+    },
+    {
+      "file": "结果/fig2a_weak_echo/fig2a.csv",
+      "sha256": "113ebc7b7a646d199893e2f974c704aa59ec9fe070041b561670f839499bd140"
+    },
+    {
+      "file": "结果/fig2a_weak_echo/replay_by_seed.csv",
+      "sha256": "40bd4e31f1c7f7368ca21c0818af3b0ba782f0fc65fdd4dd8ac204d6f8c443da"
+    },
+    {
+      "file": "结果/fig2b.csv",
+      "sha256": "85f829ce84e5853fbb1567eef491266facecb194bf01c2fda75a5f583db9bbde"
+    },
+    {
+      "file": "结果/fig2c.csv",
+      "sha256": "8531762b10b5de7b7b4934b9e7017e6f34467c0d975c087fa44d63b97496da6a"
+    },
+    {
+      "file": "结果/fig3.csv",
+      "sha256": "90212abebc140b90acd5e94c0bc3babf9d5aff586e69020c75aa3fbf47e062e0"
+    },
+    {
+      "file": "结果/fig4_total_wpcrb.csv",
+      "sha256": "50357cede5088ddb7e72ea84214edb4d9e839be3f73a430b92862e207f527279"
+    },
+    {
+      "file": "结果/replay_by_seed.csv",
+      "sha256": "d5113665a69033c4b4573f1853a32962e286c48102934e6959623a9c5ad77db1"
+    },
+    {
+      "file": "结果/threshold_curve_comparison.csv",
+      "sha256": "f6b058b3a65cc19d9a117b78b13ab2e0de947bce2aa738ef4b78cb8e743b23d5"
+    }
+  ],
+  "figures": [
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 5,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig1_multi_scenario_ao_convergence.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 5,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig2a_five_methods.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 5,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig2b_five_methods.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig2c_five_methods.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig2_abc_combined.pdf",
+      "size_pt": [
+        515.52001953125,
+        208.8000030517578
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 4,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig3_ttc_aware_target_wcrb.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    },
+    {
+      "minimum_glyph_pt": 6.3,
+      "collision_verdict": "PASS",
+      "collision_summary": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 4,
+        "contained_image_overlays": 0
+      },
+      "file": "图片/fig4_total_wpcrb.pdf",
+      "size_pt": [
+        252.0,
+        201.60000610351562
+      ],
+      "fonts_embedded": true
+    }
+  ],
+  "panel_alignment": "PASS",
+  "visual_review": "All seven figures inspected; external legend on fig2c and shared legend on combined figure.",
+  "source_preflight_notes": [
+    "Vector PDF/SVG and 600 dpi PNG are the released formats; no TIFF needed.",
+    "Physical widths measured in exported PDFs, not inferred from static source scanning.",
+    "Existing released mean curves preserved; no uncertainty bands added or removed."
+  ]
+}

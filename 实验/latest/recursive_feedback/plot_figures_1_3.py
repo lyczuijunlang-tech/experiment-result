@@ -17,8 +17,9 @@ COLORS = ("#0000FF", "#FF0000", "#008000", "#BF00BF", "#000000")
 STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
 MARKERS = ("o", "s", "^", "D", "v")
 SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
-COMBINED_SIZE = (7.16, 2.9)
-LABELS = ("Proposed TTC-AO", "Risk-Unaware AO", "Min-Max AO", "TTC-Proportional", "Uniform-Dwell")
+COMBINED_SIZE = (514.07 / 72, 121 / 72)  # Manuscript Fig. 3, in inches.
+# Display names follow FIG2_POLICIES. Keep the published CSV identifiers unchanged.
+LABELS = ("Proposed", "Equal Weight", "Worst-Target Priority", "TTC-Proportional", "Uniform Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
 TARGET_LABEL = r"Target contribution $\omega_k\mathrm{CRB}_k$"
 POSTERIOR_LABEL = r"$\omega\mathrm{PCRB}=\sum_k\omega_k\mathrm{PCRB}_k$"
@@ -78,10 +79,11 @@ def legend(ax, n, loc="upper left"):
                          ncol=2, fontsize=9, frameon=False, handlelength=2,
                          handletextpad=.45, columnspacing=.9, labelspacing=.35)
         return
+    method_legend = "Worst-Target Priority" in labels
     ax.legend([handles[i] for i in order], [labels[i] for i in order], ncol=1,
               loc=loc, columnspacing=.9, handletextpad=.45, labelspacing=.35,
               frameon=True, facecolor="white", framealpha=.94, edgecolor=".55",
-              fontsize=9, handlelength=2.0, borderpad=.35)
+              fontsize=9, handlelength=1.5 if method_legend else 2.0, borderpad=.35)
 
 
 def save(fig, directory, name):
@@ -126,21 +128,26 @@ def configure_style():
                          "ytick.major.size": 3.0, "xtick.minor.size": 2.2, "ytick.minor.size": 2.2})
 
 
+@matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
+                        "ytick.major.pad": 2.6, "path.simplify": False})
 def combined_figure(series, labels, ylabel, alignment_path):
     """Three panels at final two-column size, with one shared method legend."""
     fig, axes = plt.subplots(1, 3, figsize=COMBINED_SIZE)
-    fig.subplots_adjust(left=.09, right=.99, bottom=.19, top=.74, wspace=.38)
+    fig.subplots_adjust(left=.101, right=.984, bottom=.257, top=.731, wspace=.38)
     for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, series)):
         plot_lines(ax, x, values, labels, xlabel, "", stride)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
-        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
-        ax.text(1, 1.04, f"({chr(97 + idx)})", transform=ax.transAxes,
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
+        ax.xaxis.set_label_coords(.5, -.27)
+        if idx == 2:
+            ax.set_xticks([0.50, 0.75, 1.00, 1.25])
+        ax.text(.995, 1.035, f"({chr(97 + idx)})", transform=ax.transAxes,
                 ha="right", va="bottom", fontsize=9, fontweight="bold")
-    fig.supylabel(ylabel, x=.012, fontsize=10)
+    fig.supylabel(ylabel, x=.013, y=.49, fontsize=10)
     handles, names = axes[0].get_legend_handles_labels()
-    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.54, .995), ncol=3,
-               fontsize=9, frameon=False, handlelength=2, handletextpad=.45,
-               columnspacing=1.1, labelspacing=.45)
+    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.517, .998), ncol=5,
+               fontsize=9, frameon=False, borderaxespad=.25, handlelength=1.5,
+               handletextpad=.35, columnspacing=.95)
     fig.canvas.draw()
     check_panel_alignment(fig, alignment_path)
     return fig

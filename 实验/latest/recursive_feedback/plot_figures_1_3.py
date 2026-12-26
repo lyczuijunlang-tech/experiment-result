@@ -17,7 +17,8 @@ COLORS = ("#0000FF", "#FF0000", "#008000", "#BF00BF", "#000000")
 STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
 MARKERS = ("o", "s", "^", "D", "v")
 SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
-COMBINED_SIZE = (514.07 / 72, 121 / 72)  # Manuscript Fig. 3, in inches.
+COMBINED_SIZE = (514.07 / 72, 137 / 72)  # Manuscript Fig. 3 at full text width.
+COMBINED_FONT_PT = 10  # Match the IEEEtran body at final insertion size.
 # Display names follow FIG2_POLICIES. Keep the published CSV identifiers unchanged.
 LABELS = ("Proposed", "Equal Weight", "Worst-Target Priority", "TTC-Proportional", "Uniform Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
@@ -129,11 +130,18 @@ def configure_style():
 
 
 @matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
-                        "ytick.major.pad": 2.6, "path.simplify": False})
+                        "ytick.major.pad": 2.6, "path.simplify": False,
+                        "axes.labelsize": COMBINED_FONT_PT,
+                        "xtick.labelsize": COMBINED_FONT_PT,
+                        "ytick.labelsize": COMBINED_FONT_PT})
 def combined_figure(series, labels, ylabel, alignment_path):
     """Three panels at final two-column size, with one shared method legend."""
     fig, axes = plt.subplots(1, 3, figsize=COMBINED_SIZE)
-    fig.subplots_adjust(left=.101, right=.984, bottom=.257, top=.731, wspace=.38)
+    # Keep the published plot rectangles; reserve a separate row below the units.
+    height_pt = fig.get_figheight() * 72
+    bottom = 45 / height_pt
+    top = bottom + 57.354 / height_pt
+    fig.subplots_adjust(left=.101, right=.984, bottom=bottom, top=top, wspace=.38)
     for idx, (ax, (x, values, xlabel, stride)) in enumerate(zip(axes, series)):
         plot_lines(ax, x, values, labels, xlabel, "", stride)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
@@ -141,12 +149,13 @@ def combined_figure(series, labels, ylabel, alignment_path):
         ax.xaxis.set_label_coords(.5, -.27)
         if idx == 2:
             ax.set_xticks([0.50, 0.75, 1.00, 1.25])
-        ax.text(.995, 1.035, f"({chr(97 + idx)})", transform=ax.transAxes,
-                ha="right", va="bottom", fontsize=9, fontweight="bold")
-    fig.supylabel(ylabel, x=.013, y=.49, fontsize=10)
+        box = ax.get_position()
+        fig.text(box.x0 + box.width / 2, 8.5 / height_pt, f"({chr(97 + idx)})",
+                 ha="center", va="center", fontsize=COMBINED_FONT_PT, fontweight="bold")
+    fig.supylabel(ylabel, x=.013, y=(bottom + top) / 2, fontsize=COMBINED_FONT_PT)
     handles, names = axes[0].get_legend_handles_labels()
-    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.517, .998), ncol=5,
-               fontsize=9, frameon=False, borderaxespad=.25, handlelength=1.5,
+    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.5, 1), ncol=5,
+               fontsize=COMBINED_FONT_PT, frameon=False, borderaxespad=.25, handlelength=1.5,
                handletextpad=.35, columnspacing=.95)
     fig.canvas.draw()
     check_panel_alignment(fig, alignment_path)

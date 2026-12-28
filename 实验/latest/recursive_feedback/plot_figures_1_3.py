@@ -19,7 +19,7 @@ MARKERS = ("o", "s", "^", "D", "v")
 SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
 COMBINED_SIZE = (514.07 / 72, 137 / 72)  # Manuscript Fig. 3 at full text width.
 MANUSCRIPT_SIZE = (251.06 / 72, 148 / 72)
-MANUSCRIPT_FONT_PT = 10  # Match the IEEEtran body at final insertion size.
+MANUSCRIPT_FONT_PT = 8 * 72 / 72.27  # Convert 8 TeX pt (IEEEtran caption) to PDF points.
 # Display names follow FIG2_POLICIES. Keep the published CSV identifiers unchanged.
 LABELS = ("Proposed", "Equal Weight", "Worst-Target Priority", "TTC-Proportional", "Uniform Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
@@ -152,7 +152,7 @@ def combined_figure(series, labels, ylabel, alignment_path):
             ax.set_xticks([0.50, 0.75, 1.00, 1.25])
         box = ax.get_position()
         fig.text(box.x0 + box.width / 2, 8.5 / height_pt, f"({chr(97 + idx)})",
-                 ha="center", va="center", fontsize=MANUSCRIPT_FONT_PT, fontweight="bold")
+                 ha="center", va="center", fontsize=MANUSCRIPT_FONT_PT, fontweight="normal")
     fig.supylabel(ylabel, x=.013, y=(bottom + top) / 2, fontsize=MANUSCRIPT_FONT_PT)
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.5, 1), ncol=5,

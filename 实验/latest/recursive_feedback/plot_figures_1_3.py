@@ -18,7 +18,8 @@ STYLES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1)))
 MARKERS = ("o", "s", "^", "D", "v")
 SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
 COMBINED_SIZE = (514.07 / 72, 137 / 72)  # Manuscript Fig. 3 at full text width.
-COMBINED_FONT_PT = 10  # Match the IEEEtran body at final insertion size.
+MANUSCRIPT_SIZE = (251.06 / 72, 148 / 72)
+MANUSCRIPT_FONT_PT = 10  # Match the IEEEtran body at final insertion size.
 # Display names follow FIG2_POLICIES. Keep the published CSV identifiers unchanged.
 LABELS = ("Proposed", "Equal Weight", "Worst-Target Priority", "TTC-Proportional", "Uniform Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
@@ -131,9 +132,9 @@ def configure_style():
 
 @matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
                         "ytick.major.pad": 2.6, "path.simplify": False,
-                        "axes.labelsize": COMBINED_FONT_PT,
-                        "xtick.labelsize": COMBINED_FONT_PT,
-                        "ytick.labelsize": COMBINED_FONT_PT})
+                        "axes.labelsize": MANUSCRIPT_FONT_PT,
+                        "xtick.labelsize": MANUSCRIPT_FONT_PT,
+                        "ytick.labelsize": MANUSCRIPT_FONT_PT})
 def combined_figure(series, labels, ylabel, alignment_path):
     """Three panels at final two-column size, with one shared method legend."""
     fig, axes = plt.subplots(1, 3, figsize=COMBINED_SIZE)
@@ -151,14 +152,41 @@ def combined_figure(series, labels, ylabel, alignment_path):
             ax.set_xticks([0.50, 0.75, 1.00, 1.25])
         box = ax.get_position()
         fig.text(box.x0 + box.width / 2, 8.5 / height_pt, f"({chr(97 + idx)})",
-                 ha="center", va="center", fontsize=COMBINED_FONT_PT, fontweight="bold")
-    fig.supylabel(ylabel, x=.013, y=(bottom + top) / 2, fontsize=COMBINED_FONT_PT)
+                 ha="center", va="center", fontsize=MANUSCRIPT_FONT_PT, fontweight="bold")
+    fig.supylabel(ylabel, x=.013, y=(bottom + top) / 2, fontsize=MANUSCRIPT_FONT_PT)
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper center", bbox_to_anchor=(.5, 1), ncol=5,
-               fontsize=COMBINED_FONT_PT, frameon=False, borderaxespad=.25, handlelength=1.5,
+               fontsize=MANUSCRIPT_FONT_PT, frameon=False, borderaxespad=.25, handlelength=1.5,
                handletextpad=.35, columnspacing=.95)
     fig.canvas.draw()
     check_panel_alignment(fig, alignment_path)
+    return fig
+
+
+@matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
+                        "ytick.major.pad": 2.6, "path.simplify": False,
+                        "font.size": MANUSCRIPT_FONT_PT, "axes.labelsize": MANUSCRIPT_FONT_PT,
+                        "xtick.labelsize": MANUSCRIPT_FONT_PT, "ytick.labelsize": MANUSCRIPT_FONT_PT})
+def manuscript_single(name, x, values, labels, xlabel, ylabel, stride):
+    """Keep the original single-column drawing areas of manuscript Figs. 2 and 4."""
+    fig = plt.figure(figsize=MANUSCRIPT_SIZE)
+    outside = name == "fig1"
+    # Translate the plotting area to clear the exponent at the upper edge.
+    ax = fig.add_axes([.204, .235 if outside else .224, .752, .498 if outside else .663])
+    plot_lines(ax, x, values, labels, xlabel, ylabel, stride)
+    ax.xaxis.set_label_coords(.5, -.172 if outside else -.15)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+    if outside:
+        handles, names = ax.get_legend_handles_labels()
+        order = (0, 3, 1, 4, 2)
+        fig.legend([handles[i] for i in order], [names[i] for i in order],
+                   loc="upper center", bbox_to_anchor=(.5, 1), ncol=3,
+                   fontsize=MANUSCRIPT_FONT_PT, frameon=False, borderaxespad=.08, handlelength=1.5,
+                   handletextpad=.35, columnspacing=.75, labelspacing=.12)
+    else:
+        ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=.94,
+                  edgecolor=".55", handlelength=2, handletextpad=.35, labelspacing=.22,
+                  borderpad=.35, fontsize=MANUSCRIPT_FONT_PT)
     return fig
 
 
@@ -208,11 +236,14 @@ def redraw_published(directory=None, images=None, include_feedback=True):
                     TARGETS, r"$t$ (s)", TARGET_LABEL, 40))
     for name, x, values, labels, xlabel, ylabel, stride in designs:
         assert np.all(np.diff(x) > 0) and np.isfinite(values).all()
+        if name in ("fig1", "fig3"):
+            fig = manuscript_single(name, x, values, labels, xlabel, ylabel, stride)
+            save(fig, images, names[name])
+            continue
         fig, ax = plt.subplots(figsize=SINGLE_SIZE)
         plot_lines(ax, x, values, labels, xlabel, ylabel, stride)
-        legend(ax, len(labels), loc={"fig1": "upper right", "fig2a": "upper right",
-                                     "fig2b": "upper left", "fig2c": "outside",
-                                     "fig3": "upper right"}.get(name, "upper left"))
+        legend(ax, len(labels), loc={"fig2a": "upper right", "fig2b": "upper left",
+                                     "fig2c": "outside"}[name])
         fig.tight_layout()
         if name == "fig2c":
             fig.subplots_adjust(top=.68)

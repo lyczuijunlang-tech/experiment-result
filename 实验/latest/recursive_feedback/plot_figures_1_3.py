@@ -19,7 +19,18 @@ MARKERS = ("o", "s", "^", "D", "v")
 SINGLE_SIZE = (3.5, 2.8)  # IEEE single-column width, preserving the 5:4 canvas.
 COMBINED_SIZE = (514.07 / 72, 137 / 72)  # Manuscript Fig. 3 at full text width.
 MANUSCRIPT_SIZE = (251.06 / 72, 148 / 72)
-MANUSCRIPT_FONT_PT = 8 * 72 / 72.27  # Convert 8 TeX pt (IEEEtran caption) to PDF points.
+# Match the IEEEtran caption with LaTeX's 8 TeX pt, including the Times text face.
+# usetex converts TeX points to PDF units; do not convert the size a second time.
+MANUSCRIPT_FONT_PT = 8
+CAPTION_STYLE = {
+    "text.usetex": True, "svg.fonttype": "path", "font.family": "serif", "font.serif": ["Computer Modern Roman"],
+    "text.latex.preamble": (r"\renewcommand{\rmdefault}{ptm}"
+                            r"\usepackage{amsmath,amssymb,newtxmath}\usepackage[T1]{fontenc}"),
+    "font.size": MANUSCRIPT_FONT_PT, "axes.labelsize": MANUSCRIPT_FONT_PT,
+    "xtick.labelsize": MANUSCRIPT_FONT_PT, "ytick.labelsize": MANUSCRIPT_FONT_PT,
+    "axes.labelpad": 3, "xtick.major.pad": 2.4, "ytick.major.pad": 2.6,
+    "path.simplify": False,
+}
 # Display names follow FIG2_POLICIES. Keep the published CSV identifiers unchanged.
 LABELS = ("Proposed", "Equal Weight", "Worst-Target Priority", "TTC-Proportional", "Uniform Dwell")
 TOTAL_LABEL = r"$\omega\mathrm{CRB}=\sum_k\omega_k\mathrm{CRB}_k$"
@@ -89,6 +100,13 @@ def legend(ax, n, loc="upper left"):
 
 
 def save(fig, directory, name):
+    # Keep the same TeX preamble during export and the layout pass.
+    style = CAPTION_STYLE if any(ax.xaxis.label.get_usetex() for ax in fig.axes) else {}
+    with matplotlib.rc_context(style):
+        _export(fig, directory, name)
+
+
+def _export(fig, directory, name):
     fig.savefig(directory / f"{name}.png", dpi=600)
     fig.savefig(directory / f"{name}.pdf")
     fig.savefig(directory / f"{name}.svg")
@@ -130,11 +148,7 @@ def configure_style():
                          "ytick.major.size": 3.0, "xtick.minor.size": 2.2, "ytick.minor.size": 2.2})
 
 
-@matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
-                        "ytick.major.pad": 2.6, "path.simplify": False,
-                        "axes.labelsize": MANUSCRIPT_FONT_PT,
-                        "xtick.labelsize": MANUSCRIPT_FONT_PT,
-                        "ytick.labelsize": MANUSCRIPT_FONT_PT})
+@matplotlib.rc_context(CAPTION_STYLE)
 def combined_figure(series, labels, ylabel, alignment_path):
     """Three panels at final two-column size, with one shared method legend."""
     fig, axes = plt.subplots(1, 3, figsize=COMBINED_SIZE)
@@ -163,10 +177,7 @@ def combined_figure(series, labels, ylabel, alignment_path):
     return fig
 
 
-@matplotlib.rc_context({"axes.labelpad": 3, "xtick.major.pad": 2.4,
-                        "ytick.major.pad": 2.6, "path.simplify": False,
-                        "font.size": MANUSCRIPT_FONT_PT, "axes.labelsize": MANUSCRIPT_FONT_PT,
-                        "xtick.labelsize": MANUSCRIPT_FONT_PT, "ytick.labelsize": MANUSCRIPT_FONT_PT})
+@matplotlib.rc_context(CAPTION_STYLE)
 def manuscript_single(name, x, values, labels, xlabel, ylabel, stride):
     """Keep the original single-column drawing areas of manuscript Figs. 2 and 4."""
     fig = plt.figure(figsize=MANUSCRIPT_SIZE)
